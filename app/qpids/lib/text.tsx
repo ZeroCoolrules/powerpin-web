@@ -2,7 +2,7 @@ import { Fragment, type ReactNode } from "react";
 
 // "2026-11-23 08:36:02" (UTC, as the server stores it) -> Date
 export function parseServerTime(s?: string | null): Date | null {
-  return s ? new Date(s.replace(" ", "T") + "Z") : null;
+  return s ? new Date(s.replace(" ", "T") + (s.endsWith("Z") ? "" : "Z")) : null;
 }
 
 export function timeAgo(s?: string | null): string {

@@ -15,6 +15,11 @@ export default function Discover() {
   const [match, setMatch] = useState<SwipeResult | null>(null);
   const [interest, setInterest] = useState("");
   const [sameCity, setSameCity] = useState(false);
+  // Matches open once the joining steps are done.
+  const [joining, setJoining] = useState<{ complete: boolean; percent: number } | null>(null);
+  useEffect(() => {
+    api<{ complete: boolean; percent: number }>("/onboarding").then(setJoining).catch(() => setJoining({ complete: true, percent: 100 }));
+  }, []);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -54,6 +59,25 @@ export default function Discover() {
 
   const current = deck[0];
   const photo = mediaUrl(current?.photoUrl);
+
+  if (joining && !joining.complete) {
+    return (
+      <div className="qp-card mx-auto max-w-md space-y-4 p-8 text-center">
+        <p className="text-5xl" aria-hidden="true">🧭</p>
+        <h1 className="text-3xl font-bold">Finish joining to see your matches</h1>
+        <p className="qp-muted">
+          We match on what you tell us: what you want, and your answers to the questionnaire. You are {joining.percent}% of the way there.
+        </p>
+        <div className="qp-bar" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={joining.percent} aria-label="Joining progress">
+          <span style={{ width: `${joining.percent}%`, background: "var(--qp-teal)" }} />
+        </div>
+        <Link href={qp("welcome")} className="qp-btn qp-btn-primary inline-block">Carry on</Link>
+        <p className="qp-muted text-sm">
+          Meanwhile the <Link href={qp("community")} className="underline">community</Link> is open: rooms, events and discussions.
+        </p>
+      </div>
+    );
+  }
 
   return (
     <div className="mx-auto max-w-md space-y-4">

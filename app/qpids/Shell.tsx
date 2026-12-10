@@ -6,16 +6,16 @@ import { useEffect } from "react";
 import { AuthProvider, useAuth } from "./lib/auth";
 import { qp } from "./lib/paths";
 
-const NAV: { href: string; label: string; wideOnly?: boolean }[] = [
+const NAV: { href: string; label: string; wideOnly?: boolean; also?: string[] }[] = [
   { href: "discover", label: "Discover" },
-  { href: "feed", label: "Feed" },
   { href: "matches", label: "Matches" },
-  { href: "meetups", label: "Meetups" },
   { href: "chats", label: "Chats" },
-  { href: "coach", label: "Coach" },
-  { href: "blog", label: "Blog", wideOnly: true },
-  { href: "profile", label: "Profile" },
+  // Rooms, events, discussions, the feed, meetups and the blog live under one roof.
+  { href: "community", label: "Community", also: ["rooms", "events", "discussions", "feed", "meetups", "blog"] },
+  { href: "coach", label: "Coach", wideOnly: true },
+  { href: "profile", label: "Profile", also: ["welcome", "quiz"] },
 ];
+const isCurrent = (n: { href: string; also?: string[] }, section: string) => section === n.href || !!n.also?.includes(section);
 
 // Pages anyone can see; everything else needs a signed-in member.
 const PUBLIC = ["", "join", "login", "blog", "in", "safety", "terms", "privacy", "guidelines", "child-safety"];
@@ -57,7 +57,7 @@ function Frame({ children }: { children: React.ReactNode }) {
           {user ? (
             <nav className="hidden items-center gap-1 lg:flex" aria-label="Main">
               {NAV.map((n) => (
-                <Link key={n.href} href={qp(n.href)} className="qp-navlink" aria-current={section === n.href ? "page" : undefined}>
+                <Link key={n.href} href={qp(n.href)} className="qp-navlink" aria-current={isCurrent(n, section) ? "page" : undefined}>
                   {n.label}
                 </Link>
               ))}
@@ -90,7 +90,7 @@ function Frame({ children }: { children: React.ReactNode }) {
           aria-label="Main"
         >
           {NAV.filter((n) => !n.wideOnly).map((n) => (
-            <Link key={n.href} href={qp(n.href)} className="qp-navlink qp-navlink-tight" aria-current={section === n.href ? "page" : undefined}>
+            <Link key={n.href} href={qp(n.href)} className="qp-navlink qp-navlink-tight" aria-current={isCurrent(n, section) ? "page" : undefined}>
               {n.label}
             </Link>
           ))}

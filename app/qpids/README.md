@@ -21,6 +21,11 @@ Pro.
 | `/qpids/child-safety` | Child Safety Standards, a public page Google Play requires of dating apps (standards, how to report, NCMEC reporting). `/qpids/privacy#delete-account` is the public address for account and data deletion requests that the Play listing asks for. |
 | `/qpids/discover` | Profile deck with match score, interest filter, "Near me" |
 | `/qpids/matches` | Matches, winks you've received (with "Wink back"), and "people who like you". Premium, paid for with sparks, shows who they are. |
+| `/qpids/welcome` | Joining after sign-up: what you want, the questionnaire, about you, photo. Discover opens when these are done. Also shows the member a written summary of their answers. |
+| `/qpids/community` | Front door to rooms, events, discussions, feed, meetups and blog. |
+| `/qpids/rooms`, `/qpids/rooms/[id]` | Named rooms: group chat with cameras (Stream Video). An ID check is needed to broadcast; watching is open. |
+| `/qpids/events` | Scheduled get-togethers on camera with RSVP. Admins schedule here, including a one-click twice-weekly series. |
+| `/qpids/discussions`, `/qpids/discussions/[id]` | Topics and replies. AI hosts are always labelled "AI host". |
 | `/qpids/members/[id]` | A member's full profile: answers to the profile questions, approved album photos, Wink, Report and Block. |
 | `/qpids/quiz` | Compatibility questionnaire: about forty questions in nine topics on what new couples trip over (arguing, money, family, pace, daily life, affection, values, plans, trust). Each answer comes with "how much it matters". It feeds the Discover order and the "How you fit" card on a member's profile, which shows a score, a breakdown by topic and what is worth talking about early. Individual answers are never shown to other members. Admins see totals on `/qpids/admin`. |
 | `/qpids/meetups` | Open meetup board. A member posts when they're free and what they'd like to do; others ask to join and the host picks who comes. The board shows only a general area. The exact place is private to the host and the people they accept. Blocks, bans and reports apply. |
