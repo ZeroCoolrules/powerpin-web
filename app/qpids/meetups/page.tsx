@@ -5,6 +5,7 @@ import { useCallback, useEffect, useState } from "react";
 import { api } from "../lib/api";
 import { timeRange, type Meetup } from "../lib/extras";
 import { qp } from "../lib/paths";
+import CommunityNav from "../CommunityNav";
 import Avatar from "../Avatar";
 
 type Limits = { active: number; spots: number; daysAhead: number; hours: number };
@@ -316,6 +317,7 @@ export default function Meetups() {
         </div>
         {!posting && <button className="qp-btn qp-btn-primary" onClick={() => setPosting(true)}>Post a meetup</button>}
       </div>
+      <CommunityNav />
 
       {posting && (
         <PostForm

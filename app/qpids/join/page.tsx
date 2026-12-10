@@ -44,7 +44,7 @@ function JoinForm() {
     displayName: "",
     username: "",
     password: "",
-    age: "",
+    birthdate: "",
     gender: "",
     orientation: "",
     city: "",
@@ -52,21 +52,24 @@ function JoinForm() {
   });
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  // The latest birthday that is 18 today.
+  const today = new Date();
+  const latestBirthday = `${today.getFullYear() - 18}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`;
   const set = (k: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) =>
     setForm((f) => ({ ...f, [k]: e.target.type === "checkbox" ? (e.target as HTMLInputElement).checked : e.target.value }));
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     setError("");
-    if (Number(form.age) < 18) return setError("You must be 18 or older to join Qpids Place.");
+    if (!form.birthdate || form.birthdate > latestBirthday) return setError("You must be 18 or older to join Qpids Place.");
     setBusy(true);
     try {
       const { token, user } = await api<{ token: string; user: Member }>("/auth/signup", {
         method: "POST",
-        body: { ...form, age: Number(form.age), avatarEmoji: "💗", avatarColor: "#f0545c", referralCode: ref || undefined, campaign: campaign || undefined },
+        body: { ...form, avatarEmoji: "💗", avatarColor: "#f0545c", referralCode: ref || undefined, campaign: campaign || undefined },
       });
       signIn(token, user);
-      router.push(qp("profile?welcome=1"));
+      router.push(qp("welcome"));
     } catch (err: any) {
       setError(err.message);
     } finally {
@@ -78,7 +81,14 @@ function JoinForm() {
     <div className="mx-auto max-w-lg">
       <div className="qp-card p-6 sm:p-8">
         <h1 className="mb-1 text-3xl font-bold">Join Qpids Place</h1>
-        <p className="qp-muted mb-6">Free to join. Takes about a minute.</p>
+        <p className="qp-muted mb-2">Free to join. We match on what you tell us, so joining takes about ten minutes and it is worth doing properly.</p>
+        <ol className="qp-steps mb-6" aria-label="Steps to join">
+          <li data-on="true">1. Your account</li>
+          <li>2. What you want</li>
+          <li>3. Questionnaire</li>
+          <li>4. About you</li>
+          <li>5. Photo</li>
+        </ol>
         {invite && (
           <p className="mb-6 rounded-2xl p-3 text-sm" style={{ background: "var(--qp-teal-soft)", color: "var(--qp-teal)" }}>
             {invite.inviterName} invited you.{invite.welcome > 0 ? ` You'll start with ✨ ${invite.welcome} extra sparks.` : ""}
@@ -97,10 +107,11 @@ function JoinForm() {
               <input id="displayName" className="qp-input" required maxLength={40} value={form.displayName} onChange={set("displayName")} />
             </div>
             <div>
-              <label className="qp-label" htmlFor="age">Age</label>
-              <input id="age" className="qp-input" type="number" min={18} max={120} required value={form.age} onChange={set("age")} />
+              <label className="qp-label" htmlFor="birthdate">Date of birth</label>
+              <input id="birthdate" className="qp-input" type="date" max={latestBirthday} min="1905-01-01" required autoComplete="bday" value={form.birthdate} onChange={set("birthdate")} aria-describedby="birthdate-note" />
             </div>
           </div>
+          <p id="birthdate-note" className="qp-muted -mt-2 text-sm">Members must be 18 or older. Only your age is shown, never your birthday.</p>
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
               <label className="qp-label" htmlFor="gender">I am</label>
@@ -155,7 +166,7 @@ function JoinForm() {
           </label>
           {error && <p className="qp-error" role="alert">{error}</p>}
           <button className="qp-btn qp-btn-primary w-full" disabled={busy}>
-            {busy ? "Creating your profile…" : "Create my profile"}
+            {busy ? "Creating your account…" : "Create my account and continue"}
           </button>
         </form>
         <p className="qp-muted mt-6 text-center text-sm">

@@ -308,6 +308,63 @@ function QuizInsights() {
   );
 }
 
+type DemoMember = { id: number; username: string; displayName: string; city: string; createdAt: string; lastSeenAt: string | null };
+
+// The made-up people from the developer seed. They must not sit in front of
+// real members, so this finds them and removes them.
+function DemoMembers() {
+  const [data, setData] = useState<{ members: DemoMember[]; totalMembers: number } | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [note, setNote] = useState("");
+  const [error, setError] = useState("");
+
+  const load = useCallback(() => {
+    api<{ members: DemoMember[]; totalMembers: number }>("/admin/demo-members").then(setData).catch((e) => setError(e.message));
+  }, []);
+  useEffect(load, [load]);
+
+  async function purge() {
+    if (!data || !window.confirm(`Remove ${data.members.length} demo ${data.members.length === 1 ? "member" : "members"} for good? Their profiles, matches, messages and rooms go with them. This can't be undone.`)) return;
+    setBusy(true);
+    setError("");
+    try {
+      const r = await api<{ removed: number; rooms: number }>("/admin/demo-members/purge", { method: "POST", body: { confirm: "REMOVE" } });
+      setNote(`Removed ${r.removed} demo ${r.removed === 1 ? "member" : "members"} and ${r.rooms} of their rooms.`);
+      load();
+    } catch (err: any) {
+      setError(err.message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <section className="space-y-3">
+      <h2 className="text-2xl font-bold">Demo members</h2>
+      <p className="qp-muted text-sm">
+        Accounts made by the developer seed (Ava, Leo, Mira and friends) that still have the seed password. A real member who happens to share one of those usernames is not listed.
+      </p>
+      {error && <p className="qp-error" role="alert">{error}</p>}
+      {note && <p role="status" style={{ color: "var(--qp-teal)" }}>{note}</p>}
+      {!data ? (
+        <p className="qp-muted">Loading…</p>
+      ) : data.members.length === 0 ? (
+        <p className="qp-card p-5">No demo members. All {data.totalMembers} {data.totalMembers === 1 ? "account is" : "accounts are"} real sign-ups.</p>
+      ) : (
+        <div className="qp-card space-y-3 p-5">
+          <p className="font-semibold">{data.members.length} of {data.totalMembers} accounts are demo members.</p>
+          <ul className="flex flex-wrap gap-2">
+            {data.members.map((m) => (
+              <li key={m.id} className="qp-chip">{m.displayName} (@{m.username}), {m.city}</li>
+            ))}
+          </ul>
+          <button className="qp-btn qp-btn-primary" onClick={purge} disabled={busy}>{busy ? "Removing…" : "Remove all demo members"}</button>
+        </div>
+      )}
+    </section>
+  );
+}
+
 export default function Admin() {
   const [allowed, setAllowed] = useState<boolean | null>(null);
   useEffect(() => {
@@ -326,6 +383,10 @@ export default function Admin() {
   return (
     <div className="space-y-10">
       <h1 className="text-3xl font-bold">Admin</h1>
+      <DemoMembers />
+      <p>
+        <Link href={qp("events")} className="font-semibold underline">Schedule events</Link> is on the Events page.
+      </p>
       <PhotoQueue />
       <QuizInsights />
       <Fields />

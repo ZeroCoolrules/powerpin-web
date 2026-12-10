@@ -9,6 +9,9 @@ import { qp } from "../lib/paths";
 // The compatibility questionnaire, one topic at a time. Answers save when you
 // move on, so it can be done in pieces.
 export default function Quiz() {
+  // Reached from the joining steps: go back there when done.
+  const [joining, setJoining] = useState(false);
+  useEffect(() => setJoining(new URLSearchParams(window.location.search).get("from") === "welcome"), []);
   const [sheet, setSheet] = useState<QuizSheet | null>(null);
   const [answers, setAnswers] = useState<Record<string, QuizAnswer>>({});
   const [step, setStep] = useState(0);
@@ -81,7 +84,11 @@ export default function Quiz() {
           Nobody sees your individual answers.
         </p>
         <div className="flex flex-wrap justify-center gap-3">
-          <Link href={qp("discover")} className="qp-btn qp-btn-primary">See who fits</Link>
+          {joining ? (
+            <Link href={qp("welcome")} className="qp-btn qp-btn-primary">Continue joining</Link>
+          ) : (
+            <Link href={qp("discover")} className="qp-btn qp-btn-primary">See who fits</Link>
+          )}
           <button className="qp-btn qp-btn-ghost" onClick={() => setDone(false)}>Review my answers</button>
         </div>
       </div>

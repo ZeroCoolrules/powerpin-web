@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { api, mediaUrl } from "../lib/api";
 import { useAuth } from "../lib/auth";
 import { qp } from "../lib/paths";
+import CommunityNav from "../CommunityNav";
 import { timeAgo } from "../lib/text";
 import type { FeedComment, FeedPost } from "../lib/social";
 import Avatar from "../Avatar";
@@ -57,6 +58,7 @@ export default function Feed() {
           Read the blog
         </Link>
       </div>
+      <CommunityNav />
 
       <Composer max={limits.post} onPosted={(post) => setPosts((p) => [post, ...(p || [])])} />
 

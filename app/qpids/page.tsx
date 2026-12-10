@@ -49,7 +49,8 @@ export default function QpidsHome() {
               </>
             )}
           </div>
-          {stats && (
+          {/* A young site shows no counts: small numbers say nothing useful. */}
+          {stats && stats.members >= 100 && (
             <dl className="flex gap-8 pt-2">
               <div>
                 <dt className="qp-muted text-sm">Members</dt>

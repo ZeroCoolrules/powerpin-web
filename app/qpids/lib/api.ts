@@ -91,6 +91,8 @@ export type Conversation = {
   id: number;
   type: "dm" | "group" | "room" | "ai";
   title: string;
+  topic?: string;
+  createdById?: number | null;
   emoji: string;
   color: string;
   photoUrl: string | null;
